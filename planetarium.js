@@ -123,6 +123,11 @@ function drawSky() {
   const progress = (now.getDate() - 1 + now.getHours() / 24) / days;
   const position = now.getMonth() + 1 + progress - 0.5;
 
+  // Azura's Star: fixed on the right, lit only May through July (the Steed)
+  if (now.getMonth() >= 4 && now.getMonth() <= 6) {
+    make("circle", { class: "star azura", cx: 150, cy: 38, r: 4.5, fill: "#8fc7ff" }, wheel);
+  }
+
   for (const c of constellations) {
     if (c.month === 0 || c.stars.length === 0) continue;
 
@@ -226,3 +231,48 @@ if (inFront) {
 
 drawMoons();
 setInterval(drawMoons, 10 * 60 * 1000);
+
+
+// The Serpent: shows when Masser is nearly new and Secunda passes in front.
+// On those days it crosses the whole lens between midnight and midnight.
+
+const serpent = make("g", {}, inside);
+
+function drawSerpent() {
+  serpent.innerHTML = "";
+
+  const now = new Date();
+  // judge the whole day by its noon, so it doesn't vanish partway through
+  const noon = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const days = (noon - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  const masser = (days / MASSER_DAYS) % 1;
+  const secunda = (days / SECUNDA_DAYS) % 1;
+
+  const fromNew = Math.min(masser, 1 - masser); // 0 = exactly new
+  const inFront = Math.cos(secunda * 2 * Math.PI) > 0;
+  if (fromNew >= 0.077 || !inFront) return;
+
+  const c = constellations.find(s => s.month === 0);
+  const t = (now.getHours() * 60 + now.getMinutes()) / 1440; // 0 to 1 across the day
+  const x = -250 + 500 * t;
+  const y = -5 + 14 * Math.sin(t * 6 * Math.PI); // slithering path
+  const cx = middle(c.stars.map(s => s[0]));
+  const cy = middle(c.stars.map(s => s[1]));
+
+  const group = make("g", {
+    transform: `translate(${x}, ${y}) scale(0.5, -0.5) translate(${-cx}, ${-cy})`,
+    opacity: 1 - fromNew * 6 // brightest when Masser is darkest
+  }, serpent);
+
+  for (const [a, b] of c.lines) {
+    const [x1, y1] = c.stars[a];
+    const [x2, y2] = c.stars[b];
+    make("line", { x1, y1, x2, y2, stroke: "#7fb8a4", "stroke-opacity": 0.5, "stroke-width": 2 }, group);
+  }
+  for (const [sx, sy] of c.stars) {
+    make("circle", { class: "star", cx: sx, cy: sy, r: 5, fill: "#7fb8a4" }, group);
+  }
+}
+
+drawSerpent();
+setInterval(drawSerpent, 60 * 1000); // every minute
