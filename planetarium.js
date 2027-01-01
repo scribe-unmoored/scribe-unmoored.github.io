@@ -114,7 +114,7 @@ function drawSky() {
     if (Math.abs(d) > 1.5) continue;
 
     const x = d * 170;
-    const y = 15 + d * d * 12;
+    const y = 25 + d * d * 10;
     const scale = 0.5 - Math.abs(d) * 0.12;
     const cx = middle(c.stars.map(s => s[0]));
     const cy = middle(c.stars.map(s => s[1]));
@@ -137,3 +137,69 @@ function drawSky() {
 
 drawSky();
 setInterval(drawSky, 10 * 60 * 1000); // refresh every 10 minutes
+
+
+
+
+
+// Draw the moons.
+
+const SECUNDA_DAYS = 8;
+const MASSER_DAYS = 29.53059;
+const moons = make("g", { transform: "translate(0, -55)" }, sky);
+
+// p: 0 = new, 0.5 = full
+function drawPhase(x, y, r, p, color, parent) {
+  const g = make("g", { transform: `translate(${x}, ${y})` }, parent);
+  make("circle", { r, fill: "#2a2a33" }, g);
+
+  const k = Math.cos(2 * Math.PI * p);
+  const sweep = k > 0 ? 0 : 1;
+  make("path", {
+    d: `M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r} A ${Math.abs(k) * r} ${r} 0 0 ${sweep} 0 ${-r}`,
+    fill: color,
+    transform: p > 0.5 ? "scale(-1, 1)" : ""
+  }, g);
+}
+
+function drawMoons() {
+  moons.innerHTML = "";
+
+  const days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  const masser = (days / MASSER_DAYS) % 1;
+  const secunda = (days / SECUNDA_DAYS) % 1;
+
+  const angle = secunda * 2 * Math.PI;
+  const x = Math.sin(angle) * 28;
+  const y = Math.cos(angle) * 4;
+  const inFront = Math.cos(angle) > 0;
+
+ const overlapping = Math.abs(x) < 15;
+const drawSecunda = () => drawPhase(x, y, 6, secunda, "#d8d8e0", moons);
+
+drawPhase(0, 0, 15, masser, "#a8503c", moons);
+
+if (inFront) {
+  // Secunda's shadow, trimmed to Masser's disk
+  const clip = make("clipPath", { id: "masserClip" }, moons);
+  make("circle", { r: 15 }, clip);
+  make("circle", {
+    cx: x + 5, cy: y + 4, r: 6,
+    fill: "rgba(0,0,0,0.75)", "clip-path": "url(#masserClip)"
+  }, moons);
+  drawSecunda();
+} else if (overlapping) {
+  // behind Masser: just an outline
+  make("circle", {
+    cx: x, cy: y, r: 6,
+    fill: "none", stroke: "#d8d8e0", "stroke-width": 1
+  }, moons);
+} else {
+  drawSecunda(); // behind, but off to the side
+}
+
+  make("circle", { r: 15, fill: "none", stroke: "#c5a35a" }, moons);
+}
+
+drawMoons();
+setInterval(drawMoons, 10 * 60 * 1000);
