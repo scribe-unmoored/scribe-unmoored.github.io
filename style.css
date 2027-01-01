@@ -363,6 +363,8 @@ margin-top: 2rem;
 #sky .star:nth-of-type(odd) { animation-delay: -2s; }
 @keyframes twinkle { 50% { opacity: 0.4; } }
 
+#sky .azura { filter: drop-shadow(0 0 4px #8fc7ff); }
+
 /* stars behind the whole page, in two layers that twinkle out of step */
 body::before,
 body::after {
