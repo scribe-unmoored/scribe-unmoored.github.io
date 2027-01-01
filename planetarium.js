@@ -109,7 +109,7 @@ function drawSky() {
   for (const c of constellations) {
     if (c.month === 0 || c.stars.length === 0) continue;
 
-    // distance from centre, in months (wraps around the year)
+    // distance from center, in months (wraps around the year)
     const d = ((c.month - position + 6) % 12 + 12) % 12 - 6;
     if (Math.abs(d) > 1.5) continue;
 
