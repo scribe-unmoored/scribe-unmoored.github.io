@@ -1,5 +1,40 @@
 /** This controls the planetarium banner on the homepage, providing information on time of day, date, and what the night sky currently looks like in Tamriel.*/
 
+
+function drawConstellation(constellation) {
+  const svg = document.getElementById("sky");
+  const svgNS = "http://www.w3.org/2000/svg";
+
+    // Draw lines first, so they sit behind stars
+    for (const [startIdx, endIdx] of constellation.lines) {
+    const [x1, y1] = constellation.stars[startIdx];
+    const [x2, y2] = constellation.stars[endIdx];
+
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("stroke", "rgba(255, 255, 255, 0.3)");
+    line.setAttribute("stroke-width", "1");
+
+    svg.appendChild(line);
+
+  }
+
+    //Draw stars.
+    for (const [x, y] of constellation.stars) {
+    const star = document.createElementNS(svgNS, "circle");
+    star.setAttribute("cx", x);
+    star.setAttribute("cy", y);
+    star.setAttribute("r", 2.5);
+    star.setAttribute("fill", "#ffffff");
+
+    svg.appendChild(star);
+  }
+}
+
+
 const constellations = [
   
   {
@@ -82,3 +117,9 @@ const constellations = [
   },
 ];
 
+const currentMonth = new Date().getMonth() + 1;
+const currentConstellation = constellations.find(c => c.month === currentMonth);
+
+if (currentConstellation) {
+  drawConstellation(currentConstellation);
+}
