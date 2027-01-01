@@ -84,8 +84,7 @@ const constellations = [
 
 const svgNS = "http://www.w3.org/2000/svg";
 const sky = document.getElementById("sky");
-const wheel = document.createElementNS(svgNS, "g");
-sky.appendChild(wheel);
+const dial = document.getElementById("moon-dial");
 
 function make(tag, attrs, parent) {
   const el = document.createElementNS(svgNS, tag);
@@ -93,6 +92,24 @@ function make(tag, attrs, parent) {
   parent.appendChild(el);
   return el;
 }
+
+// The wide lens: its frame, and a clip so nothing spills outside it
+const LENS = "M -300 0 Q 0 -140 300 0 Q 0 140 -300 0 Z";
+const lensClip = make("clipPath", { id: "lensClip" }, sky);
+make("path", { d: LENS }, lensClip);
+make("path", { d: LENS, fill: "#000" }, sky);
+const inside = make("g", { "clip-path": "url(#lensClip)" }, sky);
+
+// Orrery arcs. The middle one is the track the constellations ride.
+for (const [d, opacity] of [
+  ["M -300 24 Q 0 -40 300 24", 0.45],
+  ["M -300 -6 Q 0 -110 300 -6", 0.2],
+  ["M -300 54 Q 0 30 300 54", 0.2]
+]) {
+  make("path", { d, fill: "none", stroke: "#c5a35a", "stroke-opacity": opacity }, inside);
+}
+const wheel = make("g", {}, inside);
+make("path", { d: LENS, fill: "none", stroke: "#c5a35a", "stroke-width": 1.5 }, sky);
 
 function middle(values) {
   return (Math.min(...values) + Math.max(...values)) / 2;
@@ -113,11 +130,15 @@ function drawSky() {
     const d = ((c.month - position + 6) % 12 + 12) % 12 - 6;
     if (Math.abs(d) > 1.5) continue;
 
-    const x = d * 170;
-    const y = 25 + d * d * 10;
-    const scale = 0.5 - Math.abs(d) * 0.12;
-    const cx = middle(c.stars.map(s => s[0]));
-    const cy = middle(c.stars.map(s => s[1]));
+    const x = d * 150;
+    const y = -8 + d * d * 8; // follows the middle arc
+    const xs = c.stars.map(s => s[0]);
+    const ys = c.stars.map(s => s[1]);
+    const cx = middle(xs);
+    const cy = middle(ys);
+    // shrink each constellation to fit; smaller toward the edges
+    const widest = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const scale = (80 - Math.abs(d) * 30) / widest;
 
     const group = make("g", {
       transform: `translate(${x}, ${y}) scale(${scale}, ${-scale}) translate(${-cx}, ${-cy})`
@@ -146,7 +167,7 @@ setInterval(drawSky, 10 * 60 * 1000); // refresh every 10 minutes
 
 const SECUNDA_DAYS = 8;
 const MASSER_DAYS = 29.53059;
-const moons = make("g", { transform: "translate(0, -40)" }, sky);
+const moons = make("g", {}, dial);
 
 // p: 0 = new, 0.5 = full
 function drawPhase(x, y, r, p, color, parent) {
@@ -164,6 +185,7 @@ function drawPhase(x, y, r, p, color, parent) {
 
 function drawMoons() {
   moons.innerHTML = "";
+  make("circle", { r: 32, fill: "#000" }, moons);
 
   const days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
   const masser = (days / MASSER_DAYS) % 1;
