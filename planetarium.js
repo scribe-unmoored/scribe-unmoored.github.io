@@ -188,7 +188,6 @@ if (inFront) {
     fill: "rgba(0,0,0,0.75)", "clip-path": "url(#masserClip)"
   }, moons);
   drawSecunda();
-
 } else if (overlapping) {
   // behind Masser: just an outline
   make("circle", {
@@ -199,7 +198,9 @@ if (inFront) {
   drawSecunda(); // behind, but off to the side
 }
 
+  // the gold ring that holds both moons
   make("circle", { r: 32, fill: "none", stroke: "#c5a35a" }, moons);
+}
 
 drawMoons();
 setInterval(drawMoons, 10 * 60 * 1000);
