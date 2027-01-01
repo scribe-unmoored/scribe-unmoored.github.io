@@ -118,7 +118,8 @@ function middle(values) {
 function drawSky() {
   wheel.innerHTML = "";
 
-  const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
+  // const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
+  const now = TEST_DATE ?? new Date();
   const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const progress = (now.getDate() - 1 + now.getHours() / 24) / days;
   const position = now.getMonth() + 1 + progress - 0.5;
