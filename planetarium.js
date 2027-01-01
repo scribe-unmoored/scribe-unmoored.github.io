@@ -41,7 +41,7 @@ const constellations = [
   {
     name: "The Steed",
     month: 6,
-    stars: ,
+    stars: [],
     lines: []
   },
   {
