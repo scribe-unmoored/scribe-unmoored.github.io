@@ -120,7 +120,7 @@ function drawSky() {
     const cy = middle(c.stars.map(s => s[1]));
 
     const group = make("g", {
-      transform: `translate(${x}, ${y}) scale(${scale}) translate(${-cx}, ${-cy})`
+      transform: `translate(${x}, ${y}) scale(${scale}, ${-scale}) translate(${-cx}, ${-cy})`(0
     }, wheel);
 
     for (const [a, b] of c.lines) {
@@ -146,7 +146,7 @@ setInterval(drawSky, 10 * 60 * 1000); // refresh every 10 minutes
 
 const SECUNDA_DAYS = 8;
 const MASSER_DAYS = 29.53059;
-const moons = make("g", { transform: "translate(0, -55)" }, sky);
+const moons = make("g", { transform: "translate(0, -40)" }, sky);
 
 // p: 0 = new, 0.5 = full
 function drawPhase(x, y, r, p, color, parent) {
@@ -170,12 +170,12 @@ function drawMoons() {
   const secunda = (days / SECUNDA_DAYS) % 1;
 
   const angle = secunda * 2 * Math.PI;
-  const x = Math.sin(angle) * 28;
+  const x = Math.sin(angle) * 24;
   const y = Math.cos(angle) * 4;
   const inFront = Math.cos(angle) > 0;
 
  const overlapping = Math.abs(x) < 15;
-const drawSecunda = () => drawPhase(x, y, 6, secunda, "#d8d8e0", moons);
+const drawSecunda = () => drawPhase(x, y, 6, secunda, "#e6d8a3", moons);
 
 drawPhase(0, 0, 15, masser, "#a8503c", moons);
 
@@ -190,9 +190,7 @@ if (inFront) {
   drawSecunda();
 } else if (overlapping) {
   // behind Masser: just an outline
-  make("circle", {
-    cx: x, cy: y, r: 6,
-    fill: "none", stroke: "#d8d8e0", "stroke-width": 1
+  make("circle", { r: 32, fill: "none", stroke: "#c5a35a", "stroke-width": 1
   }, moons);
 } else {
   drawSecunda(); // behind, but off to the side
