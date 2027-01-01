@@ -118,8 +118,7 @@ function middle(values) {
 function drawSky() {
   wheel.innerHTML = "";
 
-  // const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
-  const now = TEST_DATE ?? new Date();
+  const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
   const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const progress = (now.getDate() - 1 + now.getHours() / 24) / days;
   const position = now.getMonth() + 1 + progress - 0.5;
@@ -162,7 +161,7 @@ function drawSky() {
   }
 }
 
-const TEST_DATE = new Date (2027, 5, 15, 12); // e.g. new Date(2027, 0, 7, 12), where the format is year, month, day, hour. Use this to change date for testing.
+const TEST_DATE = null; // e.g. new Date(2027, 0, 7, 12), where the format is year, month, day, hour. Use this to change date for testing.
 // Reference: Serpent appears in the sky on (2027, 0, 7, 12)
 // Reference: Azura's Star is visible (2027, 5, 15, 12)
 drawSky();
