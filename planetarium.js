@@ -120,7 +120,7 @@ function drawSky() {
     const cy = middle(c.stars.map(s => s[1]));
 
     const group = make("g", {
-      transform: `translate(${x}, ${y}) scale(${scale}, ${-scale}) translate(${-cx}, ${-cy})`(0
+      transform: `translate(${x}, ${y}) scale(${scale}, ${-scale}) translate(${-cx}, ${-cy})`
     }, wheel);
 
     for (const [a, b] of c.lines) {
@@ -188,16 +188,18 @@ if (inFront) {
     fill: "rgba(0,0,0,0.75)", "clip-path": "url(#masserClip)"
   }, moons);
   drawSecunda();
+
 } else if (overlapping) {
   // behind Masser: just an outline
-  make("circle", { r: 32, fill: "none", stroke: "#c5a35a", "stroke-width": 1
+  make("circle", {
+    cx: x, cy: y, r: 6,
+    fill: "none", stroke: "#e6d8a3", "stroke-width": 1
   }, moons);
 } else {
   drawSecunda(); // behind, but off to the side
 }
 
-  make("circle", { r: 15, fill: "none", stroke: "#c5a35a" }, moons);
-}
+  make("circle", { r: 32, fill: "none", stroke: "#c5a35a" }, moons);
 
 drawMoons();
 setInterval(drawMoons, 10 * 60 * 1000);
