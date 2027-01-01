@@ -1,40 +1,5 @@
 /** This controls the planetarium banner on the homepage, providing information on time of day, date, and what the night sky currently looks like in Tamriel.*/
 
-
-function drawConstellation(constellation) {
-  const svg = document.getElementById("sky");
-  const svgNS = "http://www.w3.org/2000/svg";
-
-    // Draw lines first, so they sit behind stars
-    for (const [startIdx, endIdx] of constellation.lines) {
-    const [x1, y1] = constellation.stars[startIdx];
-    const [x2, y2] = constellation.stars[endIdx];
-
-    const line = document.createElementNS(svgNS, "line");
-    line.setAttribute("x1", x1);
-    line.setAttribute("y1", y1);
-    line.setAttribute("x2", x2);
-    line.setAttribute("y2", y2);
-    line.setAttribute("stroke", "rgba(255, 255, 255, 0.3)");
-    line.setAttribute("stroke-width", "1");
-
-    svg.appendChild(line);
-
-  }
-
-    //Draw stars.
-    for (const [x, y] of constellation.stars) {
-    const star = document.createElementNS(svgNS, "circle");
-    star.setAttribute("cx", x);
-    star.setAttribute("cy", y);
-    star.setAttribute("r", 2.5);
-    star.setAttribute("fill", "#ffffff");
-
-    svg.appendChild(star);
-  }
-}
-
-
 const constellations = [
   
   {
@@ -117,9 +82,58 @@ const constellations = [
   },
 ];
 
-const currentMonth = new Date().getMonth() + 1;
-const currentConstellation = constellations.find(c => c.month === currentMonth);
+const svgNS = "http://www.w3.org/2000/svg";
+const sky = document.getElementById("sky");
+const wheel = document.createElementNS(svgNS, "g");
+sky.appendChild(wheel);
 
-if (currentConstellation) {
-  drawConstellation(currentConstellation);
+function make(tag, attrs, parent) {
+  const el = document.createElementNS(svgNS, tag);
+  for (const key in attrs) el.setAttribute(key, attrs[key]);
+  parent.appendChild(el);
+  return el;
 }
+
+function middle(values) {
+  return (Math.min(...values) + Math.max(...values)) / 2;
+}
+
+function drawSky() {
+  wheel.innerHTML = "";
+
+  const now = new Date();
+  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const progress = (now.getDate() - 1 + now.getHours() / 24) / days;
+  const position = now.getMonth() + 1 + progress - 0.5;
+
+  for (const c of constellations) {
+    if (c.month === 0 || c.stars.length === 0) continue;
+
+    // distance from centre, in months (wraps around the year)
+    const d = ((c.month - position + 6) % 12 + 12) % 12 - 6;
+    if (Math.abs(d) > 1.5) continue;
+
+    const x = d * 170;
+    const y = 15 + d * d * 12;
+    const scale = 0.5 - Math.abs(d) * 0.12;
+    const cx = middle(c.stars.map(s => s[0]));
+    const cy = middle(c.stars.map(s => s[1]));
+
+    const group = make("g", {
+      transform: `translate(${x}, ${y}) scale(${scale}) translate(${-cx}, ${-cy})`
+    }, wheel);
+
+    for (const [a, b] of c.lines) {
+      const [x1, y1] = c.stars[a];
+      const [x2, y2] = c.stars[b];
+      make("line", { x1, y1, x2, y2, stroke: "rgba(255,255,255,0.3)", "stroke-width": 2 }, group);
+    }
+
+    for (const [sx, sy] of c.stars) {
+      make("circle", { class: "star", cx: sx, cy: sy, r: 4, fill: "#fff" }, group);
+    }
+  }
+}
+
+drawSky();
+setInterval(drawSky, 10 * 60 * 1000); // refresh every 10 minutes
