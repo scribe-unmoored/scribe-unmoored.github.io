@@ -118,7 +118,7 @@ function middle(values) {
 function drawSky() {
   wheel.innerHTML = "";
 
-  const now = new Date();
+  const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
   const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const progress = (now.getDate() - 1 + now.getHours() / 24) / days;
   const position = now.getMonth() + 1 + progress - 0.5;
@@ -161,6 +161,9 @@ function drawSky() {
   }
 }
 
+const TEST_DATE = new Date (2027, 0, 7, 12); // e.g. new Date(2027, 0, 7, 12), where the format is year, month, day, hour. Use this to change date for testing.
+// Reference: Serpent appears in the sky on (2027, 0, 7, 12)
+// Reference: Azura's Star is visible (2027, 5, 15, 12)
 drawSky();
 setInterval(drawSky, 10 * 60 * 1000); // refresh every 10 minutes
 
@@ -193,6 +196,7 @@ function drawMoons() {
   make("circle", { r: 32, fill: "#000" }, moons);
 
   const days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  // change Date.now to (TEST_DATE ?? new Date()).getTime() for testing.
   const masser = (days / MASSER_DAYS) % 1;
   const secunda = (days / SECUNDA_DAYS) % 1;
 
@@ -241,8 +245,9 @@ const serpent = make("g", {}, inside);
 function drawSerpent() {
   serpent.innerHTML = "";
 
-  const now = new Date();
+ // const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
   // judge the whole day by its noon, so it doesn't vanish partway through
+  const now = TEST_DATE ?? new Date();
   const noon = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   const days = (noon - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
   const masser = (days / MASSER_DAYS) % 1;
