@@ -413,3 +413,37 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   #sky .star, body::before, body::after { animation: none; }
 }
+
+/* -------- SHOOTING STARS -------- */
+html::before,
+html::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 140px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #fff);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+}
+html::before {
+  top: 55%;
+  left: 2%;
+  animation: shoot 11s linear 3s infinite;
+}
+html::after {
+  top: 8%;
+  left: 78%;
+  animation: shoot 17s linear 9s infinite;
+}
+/* visible only for the first tenth of each cycle */
+@keyframes shoot {
+  0%  { opacity: 0; transform: rotate(25deg) translateX(0); }
+  2%  { opacity: 0.9; }
+  10% { opacity: 0; transform: rotate(25deg) translateX(420px); }
+  100% { opacity: 0; transform: rotate(25deg) translateX(420px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html::before, html::after { display: none; }
+}
