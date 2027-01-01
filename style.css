@@ -346,7 +346,7 @@ margin-top: 2rem;
 
 #sky {
   display: block; width: 100%; height: 180px;
-  background: #080a14;
+  background: #000;
   mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
 }
 #sky .star { animation: twinkle 4s ease-in-out infinite; }
