@@ -162,7 +162,7 @@ function drawSky() {
   }
 }
 
-const TEST_DATE = new Date (2027, 0, 7, 12); // e.g. new Date(2027, 0, 7, 12), where the format is year, month, day, hour. Use this to change date for testing.
+const TEST_DATE = new Date (2027, 5, 15, 12); // e.g. new Date(2027, 0, 7, 12), where the format is year, month, day, hour. Use this to change date for testing.
 // Reference: Serpent appears in the sky on (2027, 0, 7, 12)
 // Reference: Azura's Star is visible (2027, 5, 15, 12)
 drawSky();
@@ -246,9 +246,8 @@ const serpent = make("g", {}, inside);
 function drawSerpent() {
   serpent.innerHTML = "";
 
- // const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
+ const now = new Date(); // change to | const now = TEST_DATE ?? new Date(); | for testing.
   // judge the whole day by its noon, so it doesn't vanish partway through
-  const now = TEST_DATE ?? new Date();
   const noon = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   const days = (noon - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
   const masser = (days / MASSER_DAYS) % 1;
