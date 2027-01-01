@@ -349,3 +349,10 @@ margin-top: 2rem;
   background: #080a14;
   mask-image: linear-gradient(to bottom, black 60%, transparent);
 }
+
+#sky circle[r="2.5"] { animation: twinkle 4s ease-in-out infinite; }
+#sky circle:nth-of-type(odd) { animation-delay: -2s; }
+@keyframes twinkle { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  #sky circle { animation: none !important; }
+}
