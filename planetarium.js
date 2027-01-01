@@ -1,10 +1,17 @@
 /** This controls the planetarium banner on the homepage, providing information on time of day, date, and what the night sky currently looks like in Tamriel.*/
 
 const constellations = [
+  
+  {
+    name: "The Serpent",
+    month: 0,
+    stars: [[0,0], [15,45], [10,-45], [-25,1], [-26,-5]],
+    lines: [[0,1], [0,2], [0,3], [0,4]]
+  },
   {
     name: "The Ritual",
     month: 1,
-    stars: [[0,0], [25,40], [-20,50], [-35,40], [34,-47], [-10,-55]],
+    stars: [[0,0], [25,40], [-20,50], [-35,40], [35,-25], [34,-47], [-10,-55]],
     lines: [[0,1], [1,2], [2,3], [0,4], [4,5], [5,6]]
   },
   {
@@ -28,8 +35,8 @@ const constellations = [
   {
     name: "The Shadow",
     month: 5,
-    stars: [],
-    lines: []
+    stars: [[25,25], [20,50], [40,-5], [0,-40], [-35,-5]],
+    lines: [[0,1], [0,2], [2,3], [3,4]]
   },
   {
     name: "The Steed",
@@ -52,8 +59,8 @@ const constellations = [
   {
     name: "The Lady",
     month: 9,
-    stars: [],
-    lines: []
+    stars: [[25,25], [15,50], [-25,-25], [35,-65]],
+    lines: [[0,1], [0,2], [2,3]]
   },
   {
     name: "The Tower",
