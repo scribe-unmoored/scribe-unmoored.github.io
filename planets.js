@@ -14,8 +14,13 @@ const planets = [
   { name: "Mara",     text: "Goddess of Love, Family, and Agriculture. Her star is the slowest and most enduring of the Eight.", rail: "lower", color: "#d98c8c", start: 49.954,  rate: 0.033444, size: 9.5549, ecc: 0.0542, peri: 92.60 }   // Saturn
 ];
 
-// Arkay is the Thief's eye. Write his description between the quotes.
-const ARKAY = { name: "Arkay", text: "God of the Cycles of Life and Death, and the seasons. He is the eye of the Thief, whose charges are the Lover, the Shadow, and the Tower.", color: "#9a7bb0" }; // color must match his star
+const EYES = [
+  { name: "Arkay", text: "God of the Cycles of Life and Death, and the seasons. He is the eye of the Thief constellation, whose charges are the Lover, the Shadow, and the Tower.", color: "#9a7bb0" }, // the Thief
+  { name: "Akatosh", text: "God of Time. He is the Dragon; the eye of the Warrior constellation, whose charges are the Lady, the Steed, and the Lord.", color: "#e0a83a" }, // the Warrior
+  { name: "Julianos", text: "God of Wisdom and Logic. He is the eye of the Mage constellation, whose charges are the Apprentice, the Atronach, and the Ritual. ", color: "#7d8fe0" }, // the Mage
+];
+
+
 
 const RADIANS = Math.PI / 180;
 
