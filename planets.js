@@ -14,6 +14,9 @@ const planets = [
   { name: "Mara",     text: "Goddess of Love, Family, and Agriculture. Her star is the slowest and most enduring of the Eight.", rail: "lower", color: "#d98c8c", start: 49.954,  rate: 0.033444, size: 9.5549, ecc: 0.0542, peri: 92.60 }   // Saturn
 ];
 
+// Arkay is the Thief's eye. Write his description between the quotes.
+const ARKAY = { name: "Arkay", text: "God of the Cycles of Life and Death, and the seasons. He is the eye of the Thief, whose charges are the Lover, the Shadow, and the Tower.", color: "#9a7bb0" }; // color must match his star
+
 const RADIANS = Math.PI / 180;
 
 // Where a planet is around the Sun, d days after January 1, 2000
@@ -64,29 +67,53 @@ function drawPlanets() {
     make("circle", { cx: x, cy: y, r: 11, fill: "transparent" }, mark);
     make("circle", { class: "planet", cx: x, cy: y, r: 3.5, fill: p.color }, mark);
 
-    // the tooltip, opening just below the dot
-    const tip = document.createElement("div");
-    tip.className = "planet-tip";
     // turn viewBox coordinates (-305 -80 610 160) into percentages of the viewport
-    const left = (x + 305) / 610 * 100;
-    tip.style.left = `clamp(90px, ${left}%, calc(100% - 90px))`;
-    tip.style.top = `calc(${(y + 80) / 160 * 100}% + 14px)`;
-
-    const heading = document.createElement("h2");
-    heading.textContent = p.name;
-    tip.appendChild(heading);
-    if (p.text) {
-      const words = document.createElement("p");
-      words.textContent = p.text;
-      tip.appendChild(words);
-    }
-    tipLayer.appendChild(tip);
-
-    mark.addEventListener("pointerenter", () => { hideTips(); tip.classList.add("show"); });
-    mark.addEventListener("pointerleave", e => {
-      if (e.pointerType === "mouse") tip.classList.remove("show");
-    });
+    addTip(p, mark, (x + 305) / 610 * 100, (y + 80) / 160 * 100);
   }
+
+  drawArkayTip();
+}
+
+// a tooltip that opens just below a point, given in percentages of the viewport
+function addTip(p, mark, left, top) {
+  const tip = document.createElement("div");
+  tip.className = "planet-tip";
+  tip.style.left = `clamp(90px, ${left}%, calc(100% - 90px))`;
+  tip.style.top = `calc(${top}% + 14px)`;
+
+  const heading = document.createElement("h2");
+  heading.textContent = p.name;
+  tip.appendChild(heading);
+  if (p.text) {
+    const words = document.createElement("p");
+    words.textContent = p.text;
+    tip.appendChild(words);
+  }
+  tipLayer.appendChild(tip);
+
+  mark.addEventListener("pointerenter", () => { hideTips(); tip.classList.add("show"); });
+  mark.addEventListener("pointerleave", e => {
+    if (e.pointerType === "mouse") tip.classList.remove("show");
+  });
+}
+
+// find Arkay's star, wherever the Thief is right now (if he is in view)
+function drawArkayTip() {
+  const eye = sky.querySelector(`circle[fill="${ARKAY.color}"]`);
+  if (!eye) return;
+
+  // a larger invisible target around the star, redrawn each time
+  eye.parentNode.querySelector(".planet-mark")?.remove();
+  const target = make("circle", {
+    class: "planet-mark", cx: eye.getAttribute("cx"), cy: eye.getAttribute("cy"),
+    r: 22, fill: "transparent"
+  }, eye.parentNode);
+
+  const star = eye.getBoundingClientRect();
+  const frame = sky.parentElement.getBoundingClientRect();
+  addTip(ARKAY, target,
+    (star.x + star.width / 2 - frame.x) / frame.width * 100,
+    (star.y + star.height / 2 - frame.y) / frame.height * 100);
 }
 
 // same look as the timeline tooltips
