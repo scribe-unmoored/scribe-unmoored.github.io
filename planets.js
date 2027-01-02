@@ -21,7 +21,7 @@ const EYES = [
   { name: "Arkay", text: "God of the Cycles of Life and Death, and the seasons. He is the eye of the Thief constellation, whose charges are the Lover, the Shadow, and the Tower.", color: "#9a7bb0" }, // the Thief
   { name: "Akatosh", text: "God of Time. He is the Dragon; the eye of the Warrior constellation, whose charges are the Lady, the Steed, and the Lord.", color: "#e0a83a" }, // the Warrior
   { name: "Julianos", text: "God of Wisdom and Logic. He is the eye of the Mage constellation, whose charges are the Apprentice, the Atronach, and the Ritual. ", color: "#7d8fe0" }, // the Mage
-  { name: "Azura's Star", text: "Azura's Star is visible low in the sky at Dawn and Dusk, and only in the season of the Steed.", color: "#8fc7ff" }, // below the Steed
+  { name: "Azura's Star", text: "Azura's Star is visible low in the sky at Dawn and Dusk, and only when the Steed can be seen.", color: "#8fc7ff" }, // below the Steed
 ];
 
 const RADIANS = Math.PI / 180;
