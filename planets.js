@@ -1,4 +1,6 @@
 // The five wandering planets. Load this after planetarium.js.
+
+const SERPENT = { name: "The Serpent", text: "The Serpent is elusive and treacherous. The Three Guardians, the Warrior, the Mage, and the Thief, guard their charges against it." };
 // Write each tooltip description between the quotes after "text:".
 
 // Orbits as of January 2000:
@@ -14,13 +16,13 @@ const planets = [
   { name: "Mara",     text: "Goddess of Love, Family, and Agriculture. Her star is the slowest and most enduring of the Eight.", rail: "lower", color: "#d98c8c", start: 49.954,  rate: 0.033444, size: 9.5549, ecc: 0.0542, peri: 92.60 }   // Saturn
 ];
 
+// Special single stars. Each color must match its star in planetarium.js.
 const EYES = [
   { name: "Arkay", text: "God of the Cycles of Life and Death, and the seasons. He is the eye of the Thief constellation, whose charges are the Lover, the Shadow, and the Tower.", color: "#9a7bb0" }, // the Thief
   { name: "Akatosh", text: "God of Time. He is the Dragon; the eye of the Warrior constellation, whose charges are the Lady, the Steed, and the Lord.", color: "#e0a83a" }, // the Warrior
   { name: "Julianos", text: "God of Wisdom and Logic. He is the eye of the Mage constellation, whose charges are the Apprentice, the Atronach, and the Ritual. ", color: "#7d8fe0" }, // the Mage
+  { name: "Azura's Star", text: "Azura's Star is visible low in the sky at Dawn and Dusk, and only when it is the Steed's season.", color: "#8fc7ff" }, // below the Steed
 ];
-
-
 
 const RADIANS = Math.PI / 180;
 
@@ -76,7 +78,8 @@ function drawPlanets() {
     addTip(p, mark, (x + 305) / 610 * 100, (y + 80) / 160 * 100);
   }
 
-  drawArkayTip();
+  EYES.forEach(drawEyeTip);
+  drawSerpentTip();
 }
 
 // a tooltip that opens just below a point, given in percentages of the viewport
@@ -100,15 +103,37 @@ function addTip(p, mark, left, top) {
   mark.addEventListener("pointerleave", e => {
     if (e.pointerType === "mouse") tip.classList.remove("show");
   });
+  return tip;
 }
 
-// find Arkay's star, wherever the Thief is right now (if he is in view)
-function drawArkayTip() {
-  const eye = sky.querySelector(`circle[fill="${ARKAY.color}"]`);
+// the whole Serpent is one hover target, on the days it appears
+let serpentTip;
+function drawSerpentTip() {
+  serpentTip?.remove();
+  const group = serpent.querySelector("g");
+  if (!group) return; // not in the sky today
+
+  group.querySelector(".planet-mark")?.remove();
+  const box = group.getBBox();
+  const target = make("rect", {
+    class: "planet-mark", x: box.x - 8, y: box.y - 8,
+    width: box.width + 16, height: box.height + 16, fill: "transparent"
+  }, group);
+
+  const area = target.getBoundingClientRect();
+  const frame = sky.parentElement.getBoundingClientRect();
+  serpentTip = addTip(SERPENT, target,
+    (area.x + area.width / 2 - frame.x) / frame.width * 100,
+    (area.y + area.height / 2 - frame.y) / frame.height * 100);
+}
+
+// find a planet's star, wherever its constellation is right now (if it is in view)
+function drawEyeTip(planet) {
+  const eye = sky.querySelector(`circle[fill="${planet.color}"]`);
   if (!eye) return;
 
   // a larger invisible target around the star, redrawn each time
-  eye.parentNode.querySelector(".planet-mark")?.remove();
+  eye.parentNode.querySelector(":scope > .planet-mark")?.remove(); // clear the old one
   const target = make("circle", {
     class: "planet-mark", cx: eye.getAttribute("cx"), cy: eye.getAttribute("cy"),
     r: 22, fill: "transparent"
@@ -116,7 +141,7 @@ function drawArkayTip() {
 
   const star = eye.getBoundingClientRect();
   const frame = sky.parentElement.getBoundingClientRect();
-  addTip(ARKAY, target,
+  addTip(planet, target,
     (star.x + star.width / 2 - frame.x) / frame.width * 100,
     (star.y + star.height / 2 - frame.y) / frame.height * 100);
 }
@@ -157,3 +182,4 @@ document.head.appendChild(planetStyle);
 
 drawPlanets();
 setInterval(drawPlanets, 10 * 60 * 1000);
+setInterval(drawSerpentTip, 60 * 1000); // keeps up with the Serpent
