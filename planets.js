@@ -1,4 +1,5 @@
 // The five wandering planets. Load this after planetarium.js.
+// Write each tooltip description between the quotes after "text:".
 
 // Orbits as of January 2000:
 // start = mean longitude, rate = degrees per day, size = distance from the Sun,
@@ -6,11 +7,11 @@
 const EARTH = { start: 100.464, rate: 0.985647, size: 1.0, ecc: 0.0167, peri: 102.94 };
 
 const planets = [
-  { name: "Kynareth", rail: "upper", color: "#a9d6e5", start: 252.251, rate: 4.092339, size: 0.3871, ecc: 0.2056, peri: 77.46 },  // Mercury
-  { name: "Dibella",  rail: "upper", color: "#d59ad5", start: 181.980, rate: 1.602130, size: 0.7233, ecc: 0.0068, peri: 131.56 }, // Venus
-  { name: "Zenithar", rail: "lower", color: "#b87948", start: 355.453, rate: 0.524033, size: 1.5237, ecc: 0.0934, peri: 336.06 }, // Mars
-  { name: "Stendarr", rail: "lower", color: "#f3ead2", start: 34.397,  rate: 0.083085, size: 5.2026, ecc: 0.0484, peri: 14.73 },  // Jupiter
-  { name: "Mara",     rail: "lower", color: "#d98c8c", start: 49.954,  rate: 0.033444, size: 9.5549, ecc: 0.0542, peri: 92.60 }   // Saturn
+  { name: "Kynareth", text: "Goddess of Nature, Winds, and Sea. Of all Aedra, she is the swiftest.", rail: "upper", color: "#a9d6e5", start: 252.251, rate: 4.092339, size: 0.3871, ecc: 0.2056, peri: 77.46 },  // Mercury
+  { name: "Dibella",  text: "Goddess of Beauty, Affection, and Art. She is the brightest light in the sky, aside from Magnus and the moons.", rail: "upper", color: "#d59ad5", start: 181.980, rate: 1.602130, size: 0.7233, ecc: 0.0068, peri: 131.56 }, // Venus
+  { name: "Zenithar", text: "God of Labor, Wealth, and Commerce. His star is golden.", rail: "lower", color: "#b87948", start: 355.453, rate: 0.524033, size: 1.5237, ecc: 0.0934, peri: 336.06 }, // Mars
+  { name: "Stendarr", text: "God of Mercy, Charity, Luck, and Justice. He is slow and patient as he crosses the night sky.", rail: "lower", color: "#f3ead2", start: 34.397,  rate: 0.083085, size: 5.2026, ecc: 0.0484, peri: 14.73 },  // Jupiter
+  { name: "Mara",     text: "Goddess of Love, Family, and Agriculture. Her star is the slowest and most enduring of the Eight.", rail: "lower", color: "#d98c8c", start: 49.954,  rate: 0.033444, size: 9.5549, ecc: 0.0542, peri: 92.60 }   // Saturn
 ];
 
 const RADIANS = Math.PI / 180;
@@ -26,8 +27,21 @@ function orbit(p, d) {
 
 const planetLayer = make("g", {}, inside);
 
+// the tooltips are ordinary HTML, laid over the viewport
+const tipLayer = document.createElement("div");
+sky.parentElement.appendChild(tipLayer);
+
+function hideTips() {
+  for (const tip of tipLayer.children) tip.classList.remove("show");
+}
+// tapping anywhere else closes an open tooltip on phones
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest(".planet-mark")) hideTips();
+});
+
 function drawPlanets() {
   planetLayer.innerHTML = "";
+  tipLayer.innerHTML = "";
 
   const now = (typeof TEST_DATE !== "undefined" && TEST_DATE) || new Date();
   const d = (now.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000;
@@ -45,24 +59,67 @@ function drawPlanets() {
     const u = (x / 300) ** 2;
     const y = p.rail === "upper" ? -58 + 52 * u : 42 + 12 * u; // sit on the rail
 
-    // dot, a larger invisible target around it, and a name that appears on hover or tap
-    const mark = make("g", { class: "planet-mark", tabindex: 0 }, planetLayer);
+    // the dot, with a larger invisible target around it
+    const mark = make("g", { class: "planet-mark" }, planetLayer);
     make("circle", { cx: x, cy: y, r: 11, fill: "transparent" }, mark);
     make("circle", { class: "planet", cx: x, cy: y, r: 3.5, fill: p.color }, mark);
-    const label = make("text", {
-      x, y: p.rail === "upper" ? y + 15 : y - 8,
-      fill: p.color, "text-anchor": "middle", "font-size": 12, "font-family": "Cinzel, serif"
-    }, mark);
-    label.textContent = p.name;
+
+    // the tooltip, opening just below the dot
+    const tip = document.createElement("div");
+    tip.className = "planet-tip";
+    // turn viewBox coordinates (-305 -80 610 160) into percentages of the viewport
+    const left = (x + 305) / 610 * 100;
+    tip.style.left = `clamp(90px, ${left}%, calc(100% - 90px))`;
+    tip.style.top = `calc(${(y + 80) / 160 * 100}% + 14px)`;
+
+    const heading = document.createElement("h2");
+    heading.textContent = p.name;
+    tip.appendChild(heading);
+    if (p.text) {
+      const words = document.createElement("p");
+      words.textContent = p.text;
+      tip.appendChild(words);
+    }
+    tipLayer.appendChild(tip);
+
+    mark.addEventListener("pointerenter", () => { hideTips(); tip.classList.add("show"); });
+    mark.addEventListener("pointerleave", e => {
+      if (e.pointerType === "mouse") tip.classList.remove("show");
+    });
   }
 }
 
-// names stay hidden until you point at (or tap) a planet
+// same look as the timeline tooltips
 const planetStyle = document.createElement("style");
 planetStyle.textContent = `
-  .planet-mark { outline: none; cursor: pointer; }
-  .planet-mark text { opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-  .planet-mark:hover text, .planet-mark:focus text { opacity: 1; }
+  .planet-tip {
+    position: absolute;
+    transform: translateX(-50%);
+    width: 180px;
+    box-sizing: border-box;
+    padding: 16px 20px;
+    background: #151515;
+    border: 1px solid #3a3323;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+  .planet-tip.show { opacity: 1; visibility: visible; }
+  .planet-tip h2 {
+    color: #c5a35a;
+    font-family: "Cinzel", serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    margin: 0;
+  }
+  .planet-tip p {
+    color: #9a9488;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin: 8px 0 0;
+  }
 `;
 document.head.appendChild(planetStyle);
 
