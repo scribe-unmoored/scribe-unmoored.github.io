@@ -1,6 +1,6 @@
 // The five wandering planets. Load this after planetarium.js.
 
-const SERPENT = { name: "The Serpent", text: "The Serpent is elusive and treacherous. The Three Guardians: the Warrior, the Mage, and the Thief, guard their charges against it." };
+const SERPENT = { name: "The Serpent", text: "The Serpent is elusive and treacherous. The Three Guardians—the Warrior, the Mage, and the Thief—guard their charges against it." };
 // Write each tooltip description between the quotes after "text:".
 
 // Orbits as of January 2000:
