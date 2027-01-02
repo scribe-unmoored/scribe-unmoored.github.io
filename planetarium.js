@@ -105,7 +105,7 @@ const inside = make("g", { "clip-path": "url(#lensClip)" }, sky);
 for (const [d, opacity] of [
   ["M -300 24 Q 0 -40 300 24", 0.45],
   ["M -300 -6 Q 0 -110 300 -6", 0.2],
-  ["M -300 54 Q 0 30 300 54", 0.2]
+  ["M -300 6 Q 0 78 300 6", 0.2]
 ]) {
   make("path", { d, fill: "none", stroke: "#c5a35a", "stroke-opacity": opacity }, inside);
 }
