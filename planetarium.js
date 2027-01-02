@@ -77,7 +77,8 @@ const constellations = [
     {
     name: "The Thief",
     month: 12,
-    stars: [[0,0], [1,12], [-8, 12], [15,40], [-40, 4], [-15,-10], [-20,-20], [80,40], [95,-10], [35,3.5], [48,-15], [34,-27], [-10,-55], [5,-70], [46,-35], [65,-9], [70,-37], [90,-45], [95,-47], [100,-48]],
+    stars: [[0,0,6,"#9a7bb0"], [1,12], [-8, 12], [15,40], [-40, 4], [-15,-10], [-20,-20], [80,40], [95,-10], [35,3.5], [48,-15], [34,-27], [-10,-55], [5,-70], [46,-35], [65,-9], [70,-37], [90,-45], [95,-47], [100,-48]],
+    // The brightest star in the Thief constellation is actually Arkay.
     lines: [[0,1], [0,2], [1,2], [1,3], [2,3], [0,4], [0,5], [5,6], [0,7], [7,8], [0,9], [9,10], [10,11], [0,11], [11,14], [11,12], [12,13], [9,15], [15,16], [16,17], [17,18], [18,19]]
   },
 ];
@@ -155,8 +156,8 @@ function drawSky() {
       make("line", { x1, y1, x2, y2, stroke: "rgba(255,255,255,0.3)", "stroke-width": 2 }, group);
     }
 
-    for (const [sx, sy] of c.stars) {
-      make("circle", { class: "star", cx: sx, cy: sy, r: 4, fill: "#fff" }, group);
+    for (const [sx, sy, r = 4, color] of c.stars) {
+      make("circle", { class: color ? "planet" : "star", cx: sx, cy: sy, r, fill: color || "#fff" }, group);
     }
   }
 }
