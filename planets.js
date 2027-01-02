@@ -40,14 +40,31 @@ function drawPlanets() {
     const angle = Math.atan2(pos.y - earth.y, pos.x - earth.x) / RADIANS;
     const fromSun = ((angle - sunAngle + 900) % 360) - 180;
 
-    const x = fromSun / 180 * 230;
+    // the lower rail leaves the lens sooner, so its planets use a narrower span
+    const x = fromSun / 180 * (p.rail === "upper" ? 230 : 165);
     const u = (x / 300) ** 2;
-    const y = p.rail === "upper" ? -58 + 52 * u : 42 - 36 * u; // sit on the rail
+    const y = p.rail === "upper" ? -58 + 52 * u : 42 + 12 * u; // sit on the rail
 
-    const dot = make("circle", { class: "planet", cx: x, cy: y, r: 3.5, fill: p.color }, planetLayer);
-    make("title", {}, dot).textContent = p.name; // name shows on mouse-over
+    // dot, a larger invisible target around it, and a name that appears on hover or tap
+    const mark = make("g", { class: "planet-mark", tabindex: 0 }, planetLayer);
+    make("circle", { cx: x, cy: y, r: 11, fill: "transparent" }, mark);
+    make("circle", { class: "planet", cx: x, cy: y, r: 3.5, fill: p.color }, mark);
+    const label = make("text", {
+      x, y: p.rail === "upper" ? y + 15 : y - 8,
+      fill: p.color, "text-anchor": "middle", "font-size": 12, "font-family": "Cinzel, serif"
+    }, mark);
+    label.textContent = p.name;
   }
 }
+
+// names stay hidden until you point at (or tap) a planet
+const planetStyle = document.createElement("style");
+planetStyle.textContent = `
+  .planet-mark { outline: none; cursor: pointer; }
+  .planet-mark text { opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+  .planet-mark:hover text, .planet-mark:focus text { opacity: 1; }
+`;
+document.head.appendChild(planetStyle);
 
 drawPlanets();
 setInterval(drawPlanets, 10 * 60 * 1000);
